@@ -1,0 +1,28 @@
+name: Build NES ROM
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Install NESASM
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential unzip
+        git clone https://github.com/gregkrsak/NESASM.git
+        cd NESASM
+        make
+        sudo cp nesasm /usr/local/bin/
+        cd ..
+    - name: Extract data
+      run: |
+        unzip data.zip -d src
+    - name: Compile
+      run: |
+        cd src
+        nesasm main.s
+    - name: Upload ROM
+      uses: actions/upload-artifact@v3
+      with:
+        name: game-rom
+        path: "src/*.nes"
